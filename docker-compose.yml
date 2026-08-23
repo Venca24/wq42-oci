@@ -1,0 +1,38 @@
+services:
+  llama-cpp-server:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    container_name: llama_cpp_backend
+    expose:
+      - "8080"
+    volumes:
+      - ${MODEL_FILE:-/dev/null}:/model.gguf:ro
+    command: >
+      -m /model.gguf
+      --host 0.0.0.0
+      --port 8080
+      -c 40960
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -s http://localhost:8080/health > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+  wq42:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wq42_app
+    ports:
+      - "8000:8000"
+    environment:
+      - LLAMA_API_URL=http://llama-cpp-server:8080
+    depends_on:
+      llama-cpp-server:
+        condition: service_healthy
+    cap_drop:
+      - ALL
+    restart: unless-stopped
