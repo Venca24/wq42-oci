@@ -1,42 +1,42 @@
 # WQ42 Wikidata LLM based Assistant in OCI container
 
-This repository contains configuration files for OCI containers to run [WQ42](https://gitlab.wikimedia.org/toolforge-repos/wq42) tool together with [llama.cpp](https://github.com/ggml-org/llama.cpp/https://github.com/ggml-org/llama.cpp/) using arbitrary language model.
+This repository contains configuration files for OCI containers to run [WQ42](https://gitlab.wikimedia.org/toolforge-repos/wq42) tool together with [llama.cpp](https://github.com/ggml-org/llama.cpp/) using any compatible language model.
 
 ## How to run
 
 ```bash
-$ MODELS_DIR=/home/user/models docker compose up -d
+$ MODEL_FILE=/home/user/model.gguf docker compose up -d
 ```
 
-In a browser go to `http://localhost:8000`.
+Go to `http://localhost:8000` in your favourite browser.
 
 ## How to stop
 
 Just stopping:
 
 ```bash
-$ docker compose stop
+$ MODEL_FILE=/home/user/model.gguf docker compose stop
 ```
 
 Stopping and removal:
 
 ```bash
-$ docker compose down
+$ MODEL_FILE=/home/user/model.gguf docker compose down
 ```
 
 ## Which language model to use?
 
 This tool can run even on your laptop. If you have enough RAM and skill.
 
-Firstly the model must be in a GGUF format.
+Firstly, the model must be in GGUF format.
 
-Then it must support usage of tools. This information is usually provided on it's model card.
+Then it must support usage of tools. This information is usually provided on its model card.
 
-Depending on how much RAM you have, you should pick GGUF file that fits in you available RAM together with the containers and its content. I usually use files with quantization marked as "Q4_K_M".
+Depending on how much RAM you have, you should pick GGUF file that fits in your available RAM together with the containers and their content. I usually use files with quantization marked as "Q4_K_M".
 
 ### Successfully tested with
 
-* Gemma 4 (26B A4B)
+* Gemma 4 (26B A4B, E4B)
 
 ## License
 

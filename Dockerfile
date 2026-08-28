@@ -1,6 +1,8 @@
 # --- Phase 1: Build (builder) ---
 FROM docker.io/library/rust:1.97.1-slim-trixie AS builder
 
+ARG WQ42_COMMIT=0873966d
+
 # Install git and dependency libraries for compilation (cargo and rustc is already included)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
@@ -11,7 +13,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /build
 
 # Cloning of the repository
-RUN git clone https://gitlab.wikimedia.org/toolforge-repos/wq42.git .
+RUN git clone https://gitlab.wikimedia.org/toolforge-repos/wq42.git . \
+    && git checkout ${WQ42_COMMIT}
 
 # Change the line in src/config.rs with sed
 RUN sed -i 's|https://openrouter.ai/api/v1|http://llama-cpp-server:8080/v1|' src/config.rs
