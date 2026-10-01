@@ -1,7 +1,6 @@
 services:
   llama-cpp-server:
     image: ghcr.io/ggml-org/llama.cpp:server
-    container_name: llama_cpp_backend
     expose:
       - "8080"
     volumes:
@@ -25,7 +24,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: wq42_app
     ports:
       - "8000:8000"
     depends_on:

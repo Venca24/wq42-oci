@@ -17,6 +17,7 @@ RUN git clone https://gitlab.wikimedia.org/toolforge-repos/wq42.git . \
     && git checkout ${WQ42_COMMIT}
 
 # Change the line in src/config.rs with sed
+# WQ42 currently (2026-10-01) doesn't support LLM backend configuration through environment variable
 RUN sed -i 's|https://openrouter.ai/api/v1|http://llama-cpp-server:8080/v1|' src/config.rs
 
 # Build in release mode
@@ -25,6 +26,12 @@ RUN cargo build --release
 
 # --- Phase 2: Runtime ---
 FROM docker.io/library/debian:trixie-slim AS runner
+
+LABEL org.opencontainers.image.title="WQ42" \
+      org.opencontainers.image.description="Chatbot querying Wikidata in a container using a local LLM" \
+      org.opencontainers.image.authors="Václav Zouzalík <Vaclav.Zouzalik@seznam.cz>" \
+      org.opencontainers.image.source="https://github.com/Venca24/wq42-oci" \
+      org.opencontainers.image.licenses="MIT"
 
 # Install runtime dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -45,7 +52,7 @@ COPY --chown=wq42:wq42 --from=builder /build/templates /app/templates
 USER wq42
 
 # Set environment variable and expose the port
-ENV OPENROUTER_API_KEY=""
+ENV OPENROUTER_API_KEY="blablabla"
 EXPOSE 8000
 
 CMD ["./wq42"]
