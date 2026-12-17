@@ -37,9 +37,12 @@ Depending on how much RAM you have, you should pick GGUF file that fits in your 
 ### Successfully tested with
 
 * Gemma 4 (26B A4B, E4B)
+* GPT OSS (20B)
+* Qwen 3 (14B)
+* Qwen 3.5 (9B)
 
 ## License
 
 Both WQ42 and llama.cpp are under the MIT license.
 
-This repository contains the OCI container files only. It is under the 0BSD license.
+This repository contains the OCI container files and other configuration files only. It is under the 0BSD license.

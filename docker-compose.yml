@@ -2,16 +2,17 @@ services:
   llama-cpp-server:
     image: ghcr.io/ggml-org/llama.cpp:server
     expose:
-      - "8080"
+      - "9931"
     volumes:
       - ${MODEL_FILE:?Please provide MODEL_FILE=/home/user/model.gguf}:/model.gguf:ro
     command: >
       -m /model.gguf
       --host 0.0.0.0
-      --port 8080
+      --port 9931
       -c ${CTX_SIZE:-16384}
+      --no-webui
     healthcheck:
-      test: ["CMD-SHELL", "curl -f -s http://localhost:8080/health > /dev/null || exit 1"]
+      test: ["CMD-SHELL", "curl -f -s http://localhost:9931/health > /dev/null || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -19,16 +20,45 @@ services:
     cap_drop:
       - ALL
     restart: unless-stopped
+    networks:
+      - internal
+
+  proxy:
+    image: docker.io/library/caddy:2.11.9-alpine
+    expose:
+      - "8080"
+    volumes:
+      - ./caddy/:/etc/caddy:ro
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:8080/health"]
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - internal
 
   wq42:
     build:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "8000:8000"
+      - "4242:4242"
     depends_on:
       llama-cpp-server:
+        condition: service_healthy
+      proxy:
         condition: service_healthy
     cap_drop:
       - ALL
     restart: unless-stopped
+    networks:
+      - internal
+      - external
+
+networks:
+  external: {}
+  internal:
+    internal: true

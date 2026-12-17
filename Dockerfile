@@ -1,7 +1,7 @@
 # --- Phase 1: Build (builder) ---
 FROM docker.io/library/rust:1.97.1-slim-trixie AS builder
 
-ARG WQ42_COMMIT=0873966d
+ARG WQ42_COMMIT=93e5d852
 
 # Install git and dependency libraries for compilation (cargo and rustc is already included)
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -17,8 +17,9 @@ RUN git clone https://gitlab.wikimedia.org/toolforge-repos/wq42.git . \
     && git checkout ${WQ42_COMMIT}
 
 # Change the line in src/config.rs with sed
-# WQ42 currently (2026-10-01) doesn't support LLM backend configuration through environment variable
-RUN sed -i 's|https://openrouter.ai/api/v1|http://llama-cpp-server:8080/v1|' src/config.rs
+# WQ42 currently (2026-12-17) doesn't support LLM backend configuration through environment variable
+RUN sed -i 's|llm-qwen38-27b|custom-model|' src/config.rs
+RUN sed -i 's|https://api.wikimedia.org/service/lw/inference/v1/models|http://proxy:8080|' src/config.rs
 
 # Build in release mode
 RUN cargo build --release
@@ -47,7 +48,6 @@ WORKDIR /app
 # Copy compiled binaries, static files and templates from the builder phase
 COPY --chown=wq42:wq42 --from=builder /build/target/release/wq42 /app/wq42
 COPY --chown=wq42:wq42 --from=builder /build/static /app/static
-COPY --chown=wq42:wq42 --from=builder /build/templates /app/templates
 
 USER wq42
 

@@ -1,0 +1,13 @@
+{
+	admin off
+}
+
+:8080 {
+	respond /health 200
+
+	handle_path /custom-model/openai/* {
+		reverse_proxy llama-cpp-server:9931 {
+			flush_interval -1
+		}
+	}
+}
